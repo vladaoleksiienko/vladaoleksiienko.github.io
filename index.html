@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vlada Oleksiienko Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+  /* Layout concept: single-column editorial flow, 1120px measure, white and off-white bands, crisp 1px borders. */
+  :root {
+    --ink: #0F172A;
+    --navy: #1E3A8A;
+    --teal: #0D9488;
+    --amber: #D97706;
+    --surface: #F8FAFC;
+    --line: #E2E8F0;
+    color-scheme: light;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    background: #FFFFFF;
+    z-index: 60;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .font-display { font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#0F172A',
+          navy: '#1E3A8A',
+          surface: '#F8FAFC',
+          tealx: { DEFAULT: '#0D9488', ink: '#0F766E' },
+          amberx: { DEFAULT: '#D97706', ink: '#B45309' }
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
+
+<script>
+(function () {
+  const { useState, useEffect, useRef } = React;
+
+  /* ==========================================================================
+     CONFIG: everything you need to swap lives here or in the data blocks below.
+     ========================================================================== */
+  const CONFIG = {
+    name: 'Vlada Oleksiienko',
+    email: 'oleksiienkovlada@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/vlada-oleksiienko-13b271233/',
+    medium: 'https://medium.com/@oleksiienko_vlada',
+    // CV PDF is published next to this page. To update it, replace the file Vlada_Oleksiienko_CV.pdf.
+    cvUrl: 'Vlada_Oleksiienko_CV.pdf',
+    cvPlaceholderPath: '/assets/Vlada_Oleksiienko_CV.pdf',
+    // Headshot file published next to this page. Replace headshot.jpg to change it.
+    headshotUrl: 'headshot.jpg',
+    // TODO: contact form endpoint (Formspree, Getform, your own API). Leave '' for demo mode.
+    formEndpoint: '',
+    // Set to false once you have replaced the sample content.
+    showSampleNotice: true
+  };
+
+  /* ---------- small helpers ---------- */
+  const h = (type, props, ...children) => {
+    if (props && (props.class !== undefined || props.for !== undefined)) {
+      props = Object.assign({}, props);
+      if (props.class !== undefined) { props.className = props.class; delete props.class; }
+      if (props.for !== undefined) { props.htmlFor = props.for; delete props.for; }
+    }
+    return React.createElement(type, props, ...children);
+  };
+  const html = htm.bind(h);
+  const LU = window.LucideReact || {};
+  const Icon = ({ name, size = 18, className = '' }) => {
+    const C = LU[name];
+    return C ? React.createElement(C, { size, className, 'aria-hidden': true, strokeWidth: 1.75 }) : null;
+  };
+  const toastBus = { fn: null };
+  const notify = (msg) => { if (toastBus.fn) toastBus.fn(msg); };
+  const readMins = (paras) => Math.max(1, Math.ceil(paras.join(' ').split(/\s+/).length / 200));
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const btnPrimary = 'inline-flex items-center justify-center gap-2 rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#172c6b]';
+  const btnSecondary = 'inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-navy hover:text-navy';
+  const btnSmall = 'inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-navy hover:text-navy';
+  const chip = 'inline-flex items-center rounded border border-slate-200 bg-surface px-2 py-0.5 text-xs font-medium text-slate-700';
+  const eyebrow = 'text-xs font-semibold uppercase tracking-[0.12em] text-tealx-ink';
+
+  /* ==========================================================================
+     CONTENT (sample data). Replace with your own.
+     ========================================================================== */
+  const NAV = [
+    ['About', 'about'], ['Case Studies', 'case-studies'], ['Power BI & Excel', 'showcase'],
+    ['Articles', 'articles'], ['CV & Credentials', 'cv'], ['Creative', 'creative'], ['Contact', 'contact']
+  ];
+
+  const HERO_METRICS = [
+    { v: '59', l: 'monthly observations in my thesis time-series model' },
+    { v: 'Top 10', l: 'CFA Institute Research Challenge, Ukraine' },
+    { v: '90', l: 'trainee placements supported at Ascari' },
+    { v: '5', l: 'languages, three at fluent or native level' }
+  ];
+
+  const CASES = [
+    {
+      id: 'diia', icon: 'Landmark', tag: 'Policy Evaluation',
+      title: 'E-Governance and Financial Innovation: The Impact of Diia on Citizen Participation in Public Finance in Ukraine',
+      context: "Ukraine's Diia app added a digital feature for buying government bonds. My master's thesis asked whether retail participation in public debt changed after it launched.",
+      method: ['Interrupted time-series regression', '59 monthly observations', 'Macro controls', 'Policy recommendations'],
+      findings: [
+        { v: '59', l: 'monthly observations' },
+        { v: '3', l: 'controls: interest rates, income, exchange rate' },
+        { v: '↑', l: 'statistically significant acceleration in retail bond holdings' }
+      ],
+      details: {
+        overview: 'The thesis tests whether a digital government service changed how citizens take part in public finance. The result is a measured change in retail government bond holdings after the digital bond feature was introduced.',
+        steps: [
+          'Defined the intervention: the introduction of the digital bond feature in Diia.',
+          'Assembled a monthly series of 59 observations of retail government bond holdings.',
+          'Estimated an interrupted time-series regression, controlling for interest rates, income and exchange rate movements.',
+          'Tested for a change in the series after the intervention.',
+          'Turned the result into evidence-based policy recommendations.'
+        ],
+        facts: [
+          ['Programme', 'MA in Economic Policy in Global Markets, CEU (2023 to 2025)'],
+          ['Thesis', 'E-Governance and Financial Innovation: The Impact of Diia on Citizen Participation in Public Finance in Ukraine'],
+          ['Method', 'Interrupted time-series regression'],
+          ['Sample', '59 monthly observations'],
+          ['Controls', 'Interest rates, income, exchange rate'],
+          ['Result', 'Statistically significant acceleration in retail government bond holdings']
+        ],
+        matters: 'The analysis gives policymakers evidence on whether a digital service can widen participation in public debt, and what to do next.'
+      }
+    },
+    {
+      id: 'cfa', icon: 'LineChart', tag: 'Equity Research',
+      title: 'CFA Institute Research Challenge: MHP SE',
+      context: "A team equity research project in the CFA Institute Research Challenge, organised by CFA Society Ukraine. The task was to understand MHP SE's business and support a company valuation.",
+      method: ['Equity research', 'Business-model analysis', 'Industry context', 'Valuation support'],
+      findings: [
+        { v: 'Top 10', l: 'teams nationwide in Ukraine' },
+        { v: 'MHP SE', l: 'company covered' }
+      ],
+      details: {
+        overview: "I contributed to the equity research project on MHP SE, analysing its business model, operations and industry context to support the company valuation. The team ranked among the ten best in Ukraine.",
+        steps: [
+          "Analysed the company's business model and operations.",
+          'Placed the company in its industry context.',
+          'Supported the valuation with the research findings.',
+          'Competed in the CFA Institute Research Challenge organised by CFA Society Ukraine.'
+        ],
+        facts: [
+          ['Competition', 'CFA Institute Research Challenge (Ukraine)'],
+          ['Organiser', 'CFA Society Ukraine'],
+          ['Company', 'MHP SE'],
+          ['Period', '08/2021 to 03/2022'],
+          ['Ranking', 'Top 10 teams in Ukraine']
+        ],
+        matters: 'An early, structured exercise in company analysis and valuation, done under competition conditions.'
+      }
+    },
+    {
+      id: 'og', icon: 'TrendingUp', tag: 'Macroeconomic Forecasting',
+      title: 'Country Forecasting Workstreams at OGResearch',
+      context: 'Country forecasts need models, databases and reports that are updated every month and stay consistent as new data and policy changes arrive.',
+      method: ['MATLAB models', 'Country databases', 'Monthly forecast reports', 'Indicator and policy analysis'],
+      findings: [
+        { v: '1', l: 'Primary country forecasting workstream' },
+        { v: '2', l: 'Additional countries supported through in-depth internal research and analysis' },
+        { v: '10', l: 'Countries covered by the wider forecasting team' },
+        { v: 'Monthly', l: 'forecasting and analytical reports' },
+        { v: 'MATLAB', l: 'models, databases and reporting tools maintained' }
+      ],
+      details: {
+        overview: 'In my current role I share responsibility for two country forecasting workstreams, supporting reporting continuity and timely delivery of analytical outputs.',
+        steps: [
+          'Maintain and update country-specific macroeconomic models, databases and reporting tools in MATLAB.',
+          'Contribute to monthly forecasting and analytical reports, turning complex quantitative findings into clear insights.',
+          'Analyse economic indicators, financial developments and policy changes.',
+          'Assess what these mean for forecasting assumptions and projected outcomes.'
+        ],
+        facts: [
+          ['Role', 'Macroeconomic Analyst, OGResearch'],
+          ['Location', 'Prague, Czech Republic'],
+          ['Since', '06/2026'],
+          ['Tools', 'MATLAB'],
+          ['Scope', 'Two country forecasting workstreams (shared)']
+        ],
+        matters: 'The work centres on keeping forecasts and reports consistent and traceable as indicators and policies change.'
+      }
+    }
+  ];
+
+  const DASHBOARDS = [
+    {
+      id: 'pbi-budget', type: 'powerbi', chart: 'budget',
+      title: 'Budget vs Actuals Cockpit',
+      desc: 'Monthly spend against budget by division, with variance flags and a rolling forecast.',
+      kpis: [{ v: 'CHF 48.2M', l: 'Annual budget' }, { v: '96.4%', l: 'Utilisation YTD' }, { v: '−1.8%', l: 'Variance to plan' }],
+      tags: ['DAX', 'Power Query', 'Star schema'],
+      // TODO: paste your Power BI embed URL (the src value of the iframe)
+      embedUrl: '',
+      notes: {
+        model: 'Star schema with a fact table for GL postings and dimensions for date, cost centre, account and scenario.',
+        dax: 'Variance % = DIVIDE ( [Actual] - [Budget], [Budget] )\nYTD Actual = TOTALYTD ( [Actual], \'Date\'[Date] )',
+        pq: 'Monthly ERP extract appended, accounts mapped through a lookup table, data types and sign conventions normalised.'
+      }
+    },
+    {
+      id: 'pbi-drivers', type: 'powerbi', chart: 'drivers',
+      title: 'Cost-Driver Explorer',
+      desc: 'Decomposes adverse variance into drivers and lets reviewers drill from division to cost centre.',
+      kpis: [{ v: '78%', l: 'Variance in top 3 drivers' }, { v: 'CHF 2.1M', l: 'Adverse variance explained' }, { v: '99.5%', l: 'Ledger reconciliation' }],
+      tags: ['DAX', 'Power Query', 'Drill-through'],
+      // TODO: paste your Power BI embed URL
+      embedUrl: '',
+      notes: {
+        model: 'Variance fact table with price, volume and mix effects stored as separate columns, plus a driver hierarchy dimension.',
+        dax: 'Driver Share = DIVIDE ( [Adverse Variance], CALCULATE ( [Adverse Variance], ALL ( \'Driver\' ) ) )',
+        pq: 'Unit data merged to cost lines by key, with missing units flagged rather than filled.'
+      }
+    },
+    {
+      id: 'pbi-macro', type: 'powerbi', chart: 'macro',
+      title: 'Macro Indicators Monitor',
+      desc: 'Tracks a sector cost index against inflation and commodity series, with lead-lag views.',
+      kpis: [{ v: '+3.2%', l: 'Inflation assumption' }, { v: '0.74', l: 'R² cost-index model' }, { v: '2 qtrs', l: 'Indicator lead' }],
+      tags: ['DAX', 'Power Query', 'Time intelligence'],
+      // TODO: paste your Power BI embed URL
+      embedUrl: '',
+      notes: {
+        model: 'Quarterly indicator table in long format with a calendar dimension and a series metadata table.',
+        dax: 'Index (base 100) = DIVIDE ( [Value], CALCULATE ( [Value], FIRSTDATE ( \'Date\'[Date] ) ) ) * 100',
+        pq: 'Series pulled from public CSV files, unpivoted, seasonally adjusted values kept as a separate series.'
+      }
+    }
+  ];
+
+  const MODELS = [
+    {
+      id: 'xl-mtp', type: 'excel',
+      title: 'Medium-Term Plan & Scenario Model',
+      desc: 'Five-year, driver-based plan with a scenario switch and a reconciliation to the approved budget.',
+      kpis: [{ v: '9', l: 'Tabs' }, { v: '3', l: 'Scenarios' }, { v: '5 yrs', l: 'Horizon' }],
+      tags: ['Scenario switch', 'Structured tables', 'Power Query'],
+      sheet: { cols: ['CHF M', '2027', '2028', '2029'], rows: [['Personnel', '142.0', '146.3', '150.7'], ['Operations', '58.4', '60.1', '61.9'], ['Capital', '36.9', '38.5', '37.2'], ['Total', '237.3', '244.9', '249.8']] },
+      // TODO: set to the real file path, e.g. /assets/samples/mtp-scenario-model.xlsx
+      fileUrl: '', placeholder: '/assets/samples/mtp-scenario-model.xlsx',
+      structure: [
+        ['README', 'Purpose, colour conventions, version log', 'Static'],
+        ['Assumptions', 'All drivers by scenario, one row per driver', 'INDEX/MATCH on the scenario selector'],
+        ['Personnel', 'Headcount × salary scale × index', 'SUMPRODUCT by grade and year'],
+        ['Operations', 'Contract and energy lines with indexation', 'Lookup of index path by line'],
+        ['Capital', 'Project list with phasing', 'Phasing table, SUMIFS by year'],
+        ['Summary', 'Plan by category and year', 'SUMIFS from calculation tabs'],
+        ['Scenarios', 'Side-by-side comparison of three cases', 'Data table with scenario index'],
+        ['Checks', 'Reconciliation to approved budget, sign checks', 'Boolean flags rolled into one status cell'],
+        ['Actuals', 'Monthly ERP extract', 'Power Query refresh']
+      ]
+    },
+    {
+      id: 'xl-budget', type: 'excel',
+      title: 'Budget & Forecast Template',
+      desc: 'Annual budget with monthly phasing and a re-forecast column that updates from year-to-date actuals.',
+      kpis: [{ v: '12', l: 'Months phased' }, { v: '±2.1%', l: 'Forecast error' }, { v: '1', l: 'Input sheet' }],
+      tags: ['Phasing', 'Re-forecast', 'Data validation'],
+      sheet: { cols: ['CHF M', 'Budget', 'Fcst', 'Δ %'], rows: [['Salaries', '12.40', '12.55', '+1.2%'], ['Services', '4.80', '4.62', '−3.8%'], ['Equipment', '2.10', '2.31', '+10.0%'], ['Total', '19.30', '19.48', '+0.9%']] },
+      // TODO: set to the real file path
+      fileUrl: '', placeholder: '/assets/samples/budget-forecast-template.xlsx',
+      structure: [
+        ['Inputs', 'Budget by line and phasing profile', 'Data validation lists, locked formulas'],
+        ['Phasing', 'Monthly budget from annual figure', 'Annual × profile %, checked to 100%'],
+        ['Actuals', 'Year-to-date actuals by line', 'Paste area or Power Query load'],
+        ['Forecast', 'Actual YTD + remaining budget with adjustments', 'IF on closed months; override column'],
+        ['Dashboard', 'Budget vs forecast with variance flags', 'Conditional formatting, sparklines']
+      ]
+    },
+    {
+      id: 'xl-variance', type: 'excel',
+      title: 'Automated Variance Tracker',
+      desc: 'Flags material variances by cost centre and prepares commentary prompts for budget owners.',
+      kpis: [{ v: '5 → 1', l: 'Days to commentary' }, { v: '>5%', l: 'Materiality rule' }, { v: '1 click', l: 'Refresh' }],
+      tags: ['Power Query', 'Conditional logic', 'Commentary log'],
+      sheet: { cols: ['CHF M', 'Actual', 'Budget', 'Var'], rows: [['CC-1040', '1.92', '1.85', '+0.07'], ['CC-1120', '0.76', '0.81', '−0.05'], ['CC-2210', '3.35', '3.30', '+0.05'], ['Total', '6.03', '5.96', '+0.07']] },
+      // TODO: set to the real file path
+      fileUrl: '', placeholder: '/assets/samples/variance-tracker.xlsx',
+      structure: [
+        ['Extract', 'Raw ERP export, untouched', 'Power Query source'],
+        ['Mapping', 'Account and cost-centre mapping', 'Merge on key; unmapped rows listed'],
+        ['Variance', 'Actual vs budget, price/volume/mix', 'Formulas on unit data where available'],
+        ['Flags', 'Lines above the materiality rule', 'AND on absolute and percentage thresholds'],
+        ['Commentary', 'Owner, explanation, status', 'Data validation on status; log kept by period'],
+        ['Summary', 'One-page view for management', 'SUMIFS and rank by contribution']
+      ]
+    }
+  ];
+
+  const ARTICLES = [
+    {
+      id: 'a1', tag: 'Python & Data', venue: 'CEU Economic Threads (Medium)', date: '', read: '2 min read',
+      title: "Python Is Not Hard: A Beginner's Perspective",
+      abstract: "A beginner's account of starting a Python course: clean, readable syntax, timed quizzes that taught time management, help from AI tools and instructors on harder problems, and a first practical task that pulled information from Wikipedia.",
+      topics: ['Strings, variables and lists', 'Readable syntax for beginners', 'Timed quizzes and time management', 'Using AI tools and instructor support', 'A first practical task with Wikipedia', 'Next: loops, dictionaries and data analysis with Pandas'],
+      url: 'https://medium.com/ceu-economic-threads/my-python-journey-a-beginners-perspective-2ff461e9af6f'
+    },
+    {
+      id: 'a2', tag: 'Python & Data', venue: 'Medium', date: '', read: '',
+      // TODO: replace the abstract with your own two sentences and add the date and reading time
+      title: 'Similarity in Python: Your Guide into This Funny World',
+      abstract: 'A guide to measuring similarity in Python, published on Medium.',
+      topics: [],
+      url: 'https://medium.com/@oleksiienko_vlada/similarity-in-python-your-guide-into-this-funny-world-f4c8b4354d83'
+    },
+    {
+      id: 'a3', tag: 'Academic Article', venue: 'ResearchGate', date: '', read: '',
+      // TODO: add the publication date and a short abstract
+      title: 'Statistical Evaluation of Unemployment Problems in Ukraine',
+      abstract: 'An academic article applying statistical analysis to unemployment in Ukraine.',
+      topics: [],
+      url: 'https://www.researchgate.net/publication/341063695_Statistical_evaluation_of_unemployment_problems_in_Ukraine'
+    },
+    {
+      id: 'a4', tag: 'Academic Article', venue: 'Academia.edu', date: '', read: '',
+      // TODO: add the publication date and a short abstract
+      title: 'Self-Service Banking: Analysis of Content and Specific Characteristics',
+      abstract: 'An academic article on self-service banking and its characteristics, in the area of financial innovation.',
+      topics: [],
+      url: 'https://www.academia.edu/106238646/Self_Service_Banking_Analysis_of_Content_and_Specific_Characteristics'
+    }
+  ];
+
+  const TIMELINE = [
+    { type: 'Experience', period: '06/2026 – Present', title: 'Macroeconomic Analyst', org: 'OGResearch, Prague, Czech Republic', points: ['Share responsibility for two country forecasting workstreams, supporting reporting continuity and timely delivery.', 'Maintain and update country-specific macroeconomic models, databases and reporting tools in MATLAB.', 'Contribute to monthly forecasting and analytical reports and assess policy changes for forecasting assumptions.'] },
+    { type: 'Experience', period: '08/2025 · 12/2025 · 04/2026', title: 'English–Ukrainian Interpreter', org: 'SECO Macroeconomic Planning and Management Project, Budapest, Hungary', points: ['Interpreted in high-level discussions on macroeconomic planning and fiscal policy between international experts and Ukrainian government officials.', 'Conveyed complex financial and economic concepts accurately across institutions.'] },
+    { type: 'Experience', period: '12/2024 – 06/2025', title: 'Social Media Assistant', org: 'Central European University, Vienna, Austria', points: ['Produced and scheduled 15+ communication materials per month for an international audience.', 'Supported the organisation of three departmental events.'] },
+    { type: 'Education', period: '2023 – 2025', title: 'MA in Economic Policy in Global Markets', org: 'Central European University, Vienna, Austria', points: ['Fully funded merit-based scholarship.', 'Coursework: Corporate Finance and Risk Management, Financial Econometrics, Data Analysis, Trading and Portfolio Theory.', 'Thesis on Diia and citizen participation in public finance in Ukraine, using interrupted time-series regression.'] },
+    { type: 'Experience', period: '06/2024 – 09/2024', title: 'Intern, Business Development and HR', org: 'Ascari s.r.o., Ostrava / Prague, Czech Republic', points: ['Created and maintained seven operational datasets across three offices.', 'Monitored recruitment workflows for 100+ candidates, contributing to 90 successful trainee placements.'] },
+    { type: 'Experience', period: '2018 – 2022', title: 'Intern, Finance, Banking and Insurance Department', org: 'Oles Honchar Dnipro National University, Dnipro, Ukraine', points: ['Organised and facilitated five workshops and department seminars.', 'Mentored students and represented the department at five official university events.'] },
+    { type: 'Education', period: '2018 – 2022', title: 'Bachelor in Finance, Banking, and Insurance', org: 'Oles Honchar Dnipro National University, Dnipro, Ukraine', points: ['Exchange semester at Prague University of Economics and Business, funded by a grant.', 'Bachelor thesis on the effectiveness of technology implementation in electronic banking services.', 'Published two academic articles, on financial innovation and on unemployment in Ukraine.'] }
+  ];
+
+  const SKILLS = [
+    { group: 'Financial Planning & Analysis', icon: 'Wallet', items: ['Financial planning', 'Forecasting', 'Resource management', 'Financial modelling', 'Corporate finance & risk (coursework)', 'Portfolio theory (coursework)'] },
+    { group: 'Economic & Quantitative Analysis', icon: 'LineChart', items: ['Macroeconomic forecasting', 'Financial econometrics', 'Time-series regression', 'Economic policy analysis', 'MATLAB (professional)', 'R (academic)'] },
+    { group: 'Advanced Excel & Modeling', icon: 'FileSpreadsheet', items: ['Financial modelling', 'PivotTables', 'Complex formulas', 'Data analysis'] },
+    { group: 'Power BI & Data Visualization', icon: 'BarChart3', items: ['Power BI (training in progress)', 'Power Query', 'DAX', 'Interactive dashboards', 'Tableau (foundational)'] },
+    { group: 'ERP & Reporting Accuracy', icon: 'ShieldCheck', items: ['SAP S/4HANA (training in progress)', 'Financial accounting', 'Controlling', 'General ledger', 'Cost centre accounting', 'Data validation & reporting'] },
+    { group: 'Languages', icon: 'Languages', items: ['Ukrainian (native)', 'English (fluent)', 'Russian (fluent)', 'German (A2.2)', 'Czech (A2.2)'] }
+  ];
+
+  const CERTS = [
+    { badge: 'FWD', title: 'McKinsey.org Forward Program', issuer: 'McKinsey.org', year: '2025', desc: 'Structured problem-solving, prioritisation, communication and agile project management.', fileUrl: 'McKinsey_Forward_Certificate.pdf', note: '' },
+    { badge: 'EY', title: 'Girls in Corporate Finance School', issuer: 'EY Ukraine', year: '2022', desc: 'Business and capital equipment valuation, M&A, due diligence and infrastructure project finance.', fileUrl: 'EY_Girls_in_Corporate_Finance_Certificate.pdf', note: '' },
+    { badge: 'CFA', title: 'Research Challenge, Top 10 in Ukraine', issuer: 'CFA Institute / CFA Society Ukraine', year: '2021–22', desc: 'Equity research on MHP SE, ranked among the top ten teams nationwide.', fileUrl: '', note: 'Listed on CV' },
+    { badge: 'CIVICA', title: 'Honour Seminar: Digitalization and AI for Local Economies', issuer: 'CIVICA, Bucharest', year: '2025', desc: 'Presented a digital-tools concept for local economic development, recognised by the CEU Dean.', fileUrl: '', note: 'Listed on CV' },
+    { badge: 'NEGO', title: 'Negoticon: Event Coordinator & Simulation Participant', issuer: 'Prague', year: '2023', desc: 'Helped run a 100-participant negotiation conference; recognised as a top-performing simulation participant.', fileUrl: '', note: 'Listed on CV' },
+    { badge: 'UN', title: 'Volunteer Interpreter & Event Assistant', issuer: 'UN-affiliated international event, Vienna', year: '2024–25', desc: 'Logistics and participant coordination for 100+ attendees across four languages.', fileUrl: '', note: 'Listed on CV' }
+  ];
+
+ 
+const CREATIVE = [
+  {
+    icon: 'Languages',
+    kind: 'International Collaboration',
+    title: 'Bridging Languages in Economic Policy',
+    location: 'Budapest · 2025–2026',
+    desc: 'English–Ukrainian interpreting during discussions on macroeconomic planning and fiscal policy between international experts and Ukrainian government officials.',
+    img: './images/seco-interpreting.jpg',
+    alt: 'SECO Macroeconomic Planning and Management Project',
+    art: 'people'
+  },
+  {
+    icon: 'Globe',
+    kind: 'Volunteering & International Engagement',
+    title: 'Supporting International Dialogue',
+    location: 'UN-affiliated Event',
+    desc: 'Supported international dialogue through multilingual interpreting and event assistance, facilitating communication across four languages.',
+    img: './images/un-event.jpg',
+    alt: 'Volunteering at a UN-affiliated international event',
+    art: 'people'
+  },
+  {
+    icon: 'Lightbulb',
+    kind: 'Innovation & Economic Development',
+    title: 'Digital Tools for Local Economies',
+    location: 'CIVICA Honour Seminar · 2025',
+    desc: 'Developed and presented a concept exploring how digital technologies could support local economic development, receiving positive feedback from the CEU Dean on its practical potential.',
+    img: './images/civica-honour-seminar.jpg',
+    alt: 'Presentation at the CIVICA Honour Seminar',
+    art: 'ideas'
+  },
+  {
+    icon: 'Megaphone',
+    kind: 'Communication & Events',
+    title: 'Connecting the Academic Community',
+    location: 'Central European University · 2024–2025',
+    desc: 'Created 15+ communication materials per month and supported three departmental events, connecting academic activities with an international audience.',
+    img: '',
+    alt: 'Communication and events at Central European University',
+    art: 'chart'
+  }
+];
+
+
+  /* ==========================================================================
+     COMPONENTS
+     ========================================================================== */
+  function DownloadLink({ url, placeholder, className, children }) {
+    if (url) return html`<a href=${url} target="_blank" rel="noreferrer" class=${className}>${children}</a>`;
+    return html`<button type="button" class=${className} onClick=${() => notify('TODO: set the file URL for this button. Expected path: ' + placeholder)}>${children}</button>`;
+  }
+
+  function Modal({ title, kicker, onClose, children }) {
+    const closeRef = useRef(null);
+    useEffect(() => {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+      window.addEventListener('keydown', onKey);
+      if (closeRef.current) closeRef.current.focus();
+      return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+    }, []);
+    return html`
+      <div class="fixed inset-0 z-[70] flex items-end justify-center bg-ink/50 sm:items-center sm:p-6" onClick=${onClose}>
+        <div role="dialog" aria-modal="true" aria-label=${title}
+          class="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-2xl sm:max-w-3xl sm:rounded-md"
+          style=${{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          onClick=${(e) => e.stopPropagation()}>
+          <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
+            <div class="min-w-0">
+              <p class=${eyebrow}>${kicker}</p>
+              <h3 class="font-display mt-1 text-xl font-bold leading-snug text-ink">${title}</h3>
+            </div>
+            <button ref=${closeRef} type="button" onClick=${onClose} aria-label="Close"
+              class="shrink-0 rounded-md border border-slate-200 p-2 text-slate-600 hover:border-navy hover:text-navy">
+              <${Icon} name="X" size=${18} />
+            </button>
+          </div>
+          <div class="min-w-0 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">${children}</div>
+        </div>
+      </div>`;
+  }
+
+  function SectionHead({ title, intro, children }) {
+    return html`
+      <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-3xl font-bold tracking-tight text-ink sm:text-[2.1rem]">${title}</h2>
+          <p class="mt-3 text-slate-600">${intro}</p>
+        </div>
+        ${children}
+      </div>`;
+  }
+
+  function Toast() {
+    const [msg, setMsg] = useState('');
+    useEffect(() => {
+      let t;
+      toastBus.fn = (m) => { setMsg(m); clearTimeout(t); t = setTimeout(() => setMsg(''), 5000); };
+      return () => { toastBus.fn = null; clearTimeout(t); };
+    }, []);
+    if (!msg) return null;
+    return html`
+      <div role="status" class="fixed left-1/2 z-[80] w-[min(92vw,30rem)] -translate-x-1/2 rounded-md bg-ink px-4 py-3 text-sm text-white shadow-xl"
+        style=${{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>${msg}</div>`;
+  }
+
+  /* ---------- header ---------- */
+  function Header() {
+    const [open, setOpen] = useState(false);
+    const [active, setActive] = useState('');
+    useEffect(() => {
+      const els = NAV.map(([, id]) => document.getElementById(id)).filter(Boolean);
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      els.forEach((el) => io.observe(el));
+      return () => io.disconnect();
+    }, []);
+    const go = (e, id) => {
+      e.preventDefault();
+      setOpen(false);
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+    };
+    return html`
+      <header class="sticky z-50 border-b border-slate-200 bg-white/95 backdrop-blur" style=${{ top: 'env(safe-area-inset-top, 0px)' }}>
+        <div class="wrap flex h-16 items-center justify-between gap-4">
+          <a href="#about" onClick=${(e) => go(e, 'about')} class="font-display shrink-0 text-[17px] font-extrabold tracking-tight text-ink">${CONFIG.name}</a>
+          <nav aria-label="Primary" class="hidden items-center gap-1 xl:flex">
+            ${NAV.map(([label, id]) => html`
+              <a key=${id} href=${'#' + id} onClick=${(e) => go(e, id)}
+                class=${'rounded-md px-2.5 py-1.5 text-[13.5px] font-medium transition-colors ' + (active === id ? 'bg-surface text-navy' : 'text-slate-600 hover:text-ink')}>${label}</a>`)}
+          </nav>
+          <div class="flex items-center gap-2">
+            <${DownloadLink} url=${CONFIG.cvUrl} placeholder=${CONFIG.cvPlaceholderPath} className=${btnPrimary + ' !px-3.5 !py-2'}>
+              <${Icon} name="Download" size=${15} /> Download CV
+            <//>
+            <button type="button" aria-label="Menu" aria-expanded=${open} onClick=${() => setOpen(!open)}
+              class="rounded-md border border-slate-300 p-2 text-ink hover:border-navy xl:hidden">
+              <${Icon} name=${open ? 'X' : 'Menu'} size=${18} />
+            </button>
+          </div>
+        </div>
+        ${open && html`
+          <nav aria-label="Mobile" class="border-t border-slate-200 bg-white xl:hidden">
+            <div class="wrap grid grid-cols-2 gap-1 py-3 sm:grid-cols-4">
+              ${NAV.map(([label, id]) => html`
+                <a key=${id} href=${'#' + id} onClick=${(e) => go(e, id)} class="rounded-md px-2 py-2 text-sm font-medium text-slate-700 hover:bg-surface hover:text-navy">${label}</a>`)}
+            </div>
+          </nav>`}
+      </header>`;
+  }
+
+  /* ---------- hero ---------- */
+  function Hero() {
+    const [photo, setPhoto] = useState(CONFIG.headshotUrl);
+    const onFile = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => setPhoto(String(r.result));
+      r.readAsDataURL(f);
+    };
+    const go = (e, id) => { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }); };
+    const points = [
+      ['Sigma', 'Quantitative analysis: time-series regression, financial econometrics and MATLAB-based macroeconomic modelling.'],
+      ['TrendingUp', 'Forecasting and planning: monthly country forecasts at OGResearch, with Excel, Power BI and SAP S/4HANA skills for financial planning.'],
+      ['ShieldCheck', 'Reporting accuracy: data validation and clear, timely reporting for international institutions and experts.']
+    ];
+    return html`
+      <section id="about" class="scroll-mt-24 border-b border-slate-200">
+        <div class="wrap grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+          <div class="min-w-0">
+            <p class="font-display text-lg font-bold text-ink">${CONFIG.name}</p>
+            <p class=${eyebrow + ' mt-1'}>Financial & Economic Analyst | Forecasting, Planning & Reporting</p>
+            <p class="mt-1.5 text-[13.5px] text-slate-500">Prague, Czech Republic · MA Economic Policy, Central European University</p>
+            <h1 class="font-display mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+              I am curious about  <span class="text-navy">how decisions become numbers</span>, and what those  <span class="text-navy">numbers can tell us</span>.
+            </h1>
+            <ul class="mt-8 space-y-3">
+              ${points.map(([ic, t]) => html`
+                <li key=${ic} class="flex gap-3 text-[15.5px] text-slate-700">
+                  <span class="mt-0.5 shrink-0 text-tealx"><${Icon} name=${ic} size=${20} /></span>
+                  <span>${t}</span>
+                </li>`)}
+            </ul>
+            <div class="mt-9 flex flex-wrap gap-3">
+              <a href="#case-studies" onClick=${(e) => go(e, 'case-studies')} class=${btnPrimary}>Explore Case Studies <${Icon} name="ArrowRight" size=${16} /></a>
+              <${DownloadLink} url=${CONFIG.cvUrl} placeholder=${CONFIG.cvPlaceholderPath} className=${btnSecondary}>
+                <${Icon} name="Download" size=${16} /> Download CV (PDF)
+              <//>
+            </div>
+          </div>
+          <div class="mx-auto w-full max-w-sm lg:max-w-none">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-md border border-slate-300 bg-surface">
+              ${photo
+                ? html`<img src=${photo} alt="Vlada Oleksiienko" class="h-full w-full object-cover object-top" />`
+                : html`
+                  <div class="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                    <span class="rounded-full border border-slate-300 bg-white p-5 text-slate-400"><${Icon} name="User" size=${40} /></span>
+                    <p class="font-display text-base font-bold text-ink">Professional headshot</p>
+                    <p class="max-w-[16rem] text-[13px] text-slate-600">TODO: set <code class="rounded bg-white px-1 text-[12px]">CONFIG.headshotUrl</code> in the code, or choose an image here to preview it.</p>
+                  </div>`}
+              <label for="headshot-input" class="absolute bottom-3 right-3 inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white/95 px-3 py-2 text-[13px] font-semibold text-ink hover:border-navy hover:text-navy">
+                <${Icon} name="Upload" size=${15} /> ${photo ? 'Change photo' : 'Choose image'}
+              </label>
+              <input id="headshot-input" type="file" accept="image/*" class="sr-only" onChange=${onFile} />
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Portrait photo. Use Change photo to preview another image.</p>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 bg-surface">
+          <div class="wrap py-8">
+            <p class="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Selected facts</p>
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
+              ${HERO_METRICS.map((m) => html`
+                <div key=${m.l} class="min-w-0 border-l-2 border-amberx pl-4">
+                  <dt class="font-display text-3xl font-extrabold tabular-nums text-ink">${m.v}</dt>
+                  <dd class="mt-1 text-[13px] leading-snug text-slate-600">${m.l}</dd>
+                </div>`)}
+            </dl>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- case studies ---------- */
+  function CaseStudies({ open }) {
+    return html`
+      <section id="case-studies" class="scroll-mt-24">
+        <div class="wrap py-16 sm:py-24">
+          <${SectionHead} title="Financial & Economic Analysis Case Studies"
+            intro="Three projects from my studies and work, with the methods behind them." />
+          <div class="grid gap-6 lg:grid-cols-3">
+            ${CASES.map((c) => html`
+              <article key=${c.id} class="flex min-w-0 flex-col rounded-md border border-slate-200 bg-white p-6 transition-colors hover:border-slate-400">
+                <div class="flex items-center gap-2 text-tealx-ink">
+                  <${Icon} name=${c.icon} size=${18} />
+                  <span class="text-xs font-semibold uppercase tracking-[0.1em]">${c.tag}</span>
+                </div>
+                <h3 class="font-display mt-3 text-xl font-bold leading-snug text-ink">${c.title}</h3>
+                <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">Context / Problem</p>
+                <p class="mt-1.5 text-[14.5px] text-slate-700">${c.context}</p>
+                <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">Methodology & Tools</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">${c.method.map((m) => html`<span key=${m} class=${chip}>${m}</span>`)}</div>
+                <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">Key Findings / Impact</p>
+                <dl class="mt-2 divide-y divide-slate-100 border-y border-slate-100">
+                  ${c.findings.map((f) => html`
+                    <div key=${f.l} class="flex items-baseline gap-3 py-2">
+                      <dt class="font-display w-24 shrink-0 text-lg font-extrabold tabular-nums text-amberx-ink">${f.v}</dt>
+                      <dd class="text-[13.5px] text-slate-700">${f.l}</dd>
+                    </div>`)}
+                </dl>
+                <button type="button" onClick=${() => open({ kind: 'case', data: c })} class=${btnSmall + ' mt-6 self-start'}>
+                  View Methodology & Notes <${Icon} name="ArrowUpRight" size=${15} />
+                </button>
+              </article>`)}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function CaseModal({ c }) {
+    const d = c.details;
+    return html`
+      <div class="space-y-7">
+        <p class="text-[15px] text-slate-700">${d.overview}</p>
+        <div>
+          <h4 class="font-display text-base font-bold text-ink">Approach</h4>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-[14.5px] text-slate-700 marker:font-semibold marker:text-navy">
+            ${d.steps.map((s, i) => html`<li key=${i}>${s}</li>`)}
+          </ol>
+        </div>
+        <div>
+          <h4 class="font-display text-base font-bold text-ink">Project facts</h4>
+          <div class="mt-3 overflow-x-auto rounded-md border border-slate-200">
+            <table class="w-full min-w-[420px] text-left text-[14px]">
+              <tbody>
+                ${d.facts.map(([k, v]) => html`
+                  <tr key=${k} class="border-b border-slate-100 last:border-0">
+                    <th scope="row" class="w-1/4 bg-surface px-4 py-2.5 font-medium text-slate-700">${k}</th>
+                    <td class="px-4 py-2.5 text-ink">${v}</td>
+                  </tr>`)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="rounded-md border border-tealx/30 bg-tealx/5 p-4">
+          <h4 class="font-display text-sm font-bold text-tealx-ink">Why it matters</h4>
+          <p class="mt-1.5 text-[14px] text-slate-700">${d.matters}</p>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- preview frames ---------- */
+  function BudgetChart() {
+    const cats = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+    const budget = [8.0, 8.2, 8.4, 8.5, 8.7, 8.9];
+    const actual = [7.8, 8.3, 8.2, 8.8, 8.6, 8.7];
+    const W = 320, H = 150, l = 30, r = 8, t = 26, b = 20, max = 10;
+    const y = (v) => t + (H - t - b) * (1 - v / max);
+    const gw = (W - l - r) / cats.length, bw = 13;
+    return html`
+      <svg viewBox="0 0 320 150" class="block h-auto w-full" role="img" aria-label="Sample chart: monthly budget versus actual spend">
+        <text x=${l} y="11" fontSize="9" fill="#475569">CHF M</text>
+        <rect x="70" y="3" width="8" height="8" fill="#CBD5E1" />
+        <text x="82" y="11" fontSize="9" fill="#475569">Budget</text>
+        <rect x="126" y="3" width="8" height="8" fill="#1E3A8A" />
+        <text x="138" y="11" fontSize="9" fill="#475569">Actual</text>
+        ${[0, 5, 10].map((tk) => html`
+          <g key=${tk}>
+            <line x1=${l} x2=${W - r} y1=${y(tk)} y2=${y(tk)} stroke="#E2E8F0" strokeWidth="1" />
+            <text x=${l - 5} y=${y(tk) + 3} fontSize="9" textAnchor="end" fill="#64748B">${tk}</text>
+          </g>`)}
+        ${cats.map((c, i) => {
+          const x0 = l + gw * i + (gw - 2 * bw - 3) / 2;
+          return html`
+            <g key=${c}>
+              <rect x=${x0} y=${y(budget[i])} width=${bw} height=${y(0) - y(budget[i])} fill="#CBD5E1" />
+              <rect x=${x0 + bw + 3} y=${y(actual[i])} width=${bw} height=${y(0) - y(actual[i])} fill="#1E3A8A" />
+              <text x=${l + gw * i + gw / 2} y=${H - 6} fontSize="9" textAnchor="middle" fill="#64748B">${c}</text>
+            </g>`;
+        })}
+      </svg>`;
+  }
+
+  function DriversChart() {
+    const items = [['Personnel', 36], ['Energy', 24], ['Procurement', 18], ['IT & licences', 13], ['Travel', 9]];
+    const W = 320, x0 = 84, max = 40, bh = 16;
+    const sx = (v) => (v / max) * (W - x0 - 40);
+    return html`
+      <svg viewBox="0 0 320 150" class="block h-auto w-full" role="img" aria-label="Sample chart: share of adverse variance by cost driver">
+        <text x="0" y="11" fontSize="9" fill="#475569">Share of adverse variance, %</text>
+        ${items.map(([n, v], i) => {
+          const yy = 22 + i * 25;
+          return html`
+            <g key=${n}>
+              <text x="0" y=${yy + 12} fontSize="10" fill="#334155">${n}</text>
+              <rect x=${x0} y=${yy} width=${sx(v)} height=${bh} fill=${i < 3 ? '#0D9488' : '#CBD5E1'} />
+              <text x=${x0 + sx(v) + 5} y=${yy + 12} fontSize="10" fontWeight="600" fill="#0F172A">${v}</text>
+            </g>`;
+        })}
+      </svg>`;
+  }
+
+  function MacroChart() {
+    const A = [100, 101.2, 102.8, 104.1, 105.9, 107.4, 108.2, 109.6, 110.9, 112.4, 113.1, 114.0];
+    const B = [100, 100.6, 101.1, 102.9, 104.8, 105.1, 104.4, 105.8, 107.0, 108.7, 109.9, 111.2];
+    const W = 320, H = 150, l = 30, r = 12, t = 26, b = 20, mn = 98, mx = 116;
+    const x = (i) => l + ((W - l - r) * i) / (A.length - 1);
+    const y = (v) => t + (H - t - b) * (1 - (v - mn) / (mx - mn));
+    const pts = (S) => S.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+    return html`
+      <svg viewBox="0 0 320 150" class="block h-auto w-full" role="img" aria-label="Sample chart: sector cost index and service prices, indexed to 100">
+        <text x=${l} y="11" fontSize="9" fill="#475569">Index, first quarter = 100</text>
+        <line x1="190" x2="202" y1="8" y2="8" stroke="#1E3A8A" strokeWidth="2" />
+        <text x="205" y="11" fontSize="9" fill="#475569">Sector cost</text>
+        <line x1="256" x2="268" y1="8" y2="8" stroke="#0D9488" strokeWidth="2" />
+        <text x="271" y="11" fontSize="9" fill="#475569">CPI</text>
+        ${[100, 108, 116].map((tk) => html`
+          <g key=${tk}>
+            <line x1=${l} x2=${W - r} y1=${y(tk)} y2=${y(tk)} stroke="#E2E8F0" strokeWidth="1" />
+            <text x=${l - 5} y=${y(tk) + 3} fontSize="9" textAnchor="end" fill="#64748B">${tk}</text>
+          </g>`)}
+        <polyline points=${pts(B)} fill="none" stroke="#0D9488" strokeWidth="2" strokeLinejoin="round" />
+        <polyline points=${pts(A)} fill="none" stroke="#1E3A8A" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx=${x(11)} cy=${y(A[11])} r="3.5" fill="#D97706" />
+        <text x=${l} y=${H - 6} fontSize="9" fill="#64748B">2023 Q1</text>
+        <text x=${W - r} y=${H - 6} fontSize="9" textAnchor="end" fill="#64748B">2025 Q4</text>
+      </svg>`;
+  }
+
+  function SheetPreview({ sheet }) {
+    const num = (s) => /^[+−\-]?[\d.]+%?$/.test(s);
+    const tone = (s) => (s.startsWith('+') ? 'text-amberx-ink' : s.startsWith('−') ? 'text-tealx-ink' : 'text-ink');
+    return html`
+      <table class="w-full border-collapse text-[11.5px] tabular-nums">
+        <thead>
+          <tr>
+            <th class="border border-slate-200 bg-[#E8F3F1] px-2 py-1.5 text-left font-semibold text-tealx-ink w-5"></th>
+            ${sheet.cols.map((c, i) => html`<th key=${c} class=${'border border-slate-200 bg-[#E8F3F1] px-2 py-1.5 font-semibold text-tealx-ink ' + (i ? 'text-right' : 'text-left')}>${c}</th>`)}
+          </tr>
+        </thead>
+        <tbody>
+          ${sheet.rows.map((row, ri) => html`
+            <tr key=${ri} class=${ri === sheet.rows.length - 1 ? 'font-semibold' : ''}>
+              <td class="border border-slate-200 bg-surface px-2 py-1.5 text-center text-[10px] text-slate-400">${ri + 1}</td>
+              ${row.map((cell, ci) => html`<td key=${ci} class=${'border border-slate-200 px-2 py-1.5 ' + (ci ? 'text-right ' : 'text-left ') + (ci && num(cell) && ci === row.length - 1 ? tone(cell) : 'text-ink')}>${cell}</td>`)}
+            </tr>`)}
+        </tbody>
+      </table>`;
+  }
+
+  /* ---------- showcase ---------- */
+  function Showcase({ open }) {
+    const [tab, setTab] = useState('all');
+    const all = DASHBOARDS.concat(MODELS);
+    const list = all.filter((x) => tab === 'all' || x.type === tab);
+    const tabs = [['all', 'All', all.length], ['powerbi', 'Power BI', DASHBOARDS.length], ['excel', 'Excel', MODELS.length]];
+    const charts = { budget: BudgetChart, drivers: DriversChart, macro: MacroChart };
+    return html`
+      <section id="showcase" class="scroll-mt-24 border-y border-slate-200 bg-surface">
+        <div class="wrap py-16 sm:py-24">
+          <${SectionHead} title="Power BI & Excel Showcase"
+            intro="Demonstration dashboards and models for planning, variance control and economic monitoring. All figures are illustrative, not employer data." />
+          <div role="tablist" aria-label="Filter projects" class="mb-8 inline-flex rounded-md border border-slate-300 bg-white p-1">
+            ${tabs.map(([id, label, n]) => html`
+              <button key=${id} role="tab" aria-selected=${tab === id} type="button" onClick=${() => setTab(id)}
+                class=${'rounded px-4 py-2 text-sm font-semibold transition-colors ' + (tab === id ? 'bg-navy text-white' : 'text-slate-600 hover:text-ink')}>
+                ${label} <span class=${'ml-1 tabular-nums ' + (tab === id ? 'text-white/70' : 'text-slate-400')}>${n}</span>
+              </button>`)}
+          </div>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            ${list.map((it) => {
+              const Chart = charts[it.chart];
+              const isBI = it.type === 'powerbi';
+              return html`
+                <article key=${it.id} class="flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white transition-colors hover:border-slate-400">
+                  <div class="border-b border-slate-200 bg-surface p-4">
+                    <div class="overflow-hidden rounded border border-slate-200 bg-white">
+                      <div class="flex items-center gap-1.5 border-b border-slate-200 bg-surface px-3 py-1.5">
+                        <span class="h-2 w-2 rounded-full bg-slate-300"></span><span class="h-2 w-2 rounded-full bg-slate-300"></span><span class="h-2 w-2 rounded-full bg-slate-300"></span>
+                        <span class="ml-2 truncate text-[10.5px] text-slate-500">${isBI ? 'Power BI preview' : 'Excel preview'}</span>
+                      </div>
+                      <div class="p-3">${isBI ? html`<${Chart} />` : html`<${SheetPreview} sheet=${it.sheet} />`}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-1 flex-col p-5">
+                    <div class="flex flex-wrap items-center gap-2"><span class=${'inline-flex w-fit items-center gap-1.5 rounded px-2 py-0.5 text-xs font-semibold ' + (isBI ? 'bg-amberx/10 text-amberx-ink' : 'bg-tealx/10 text-tealx-ink')}>
+                      <${Icon} name=${isBI ? 'LayoutDashboard' : 'FileSpreadsheet'} size=${13} /> ${isBI ? 'Power BI' : 'Excel'}
+                    </span><span class="text-[11.5px] font-medium text-slate-500">Illustrative data</span></div>
+                    <h3 class="font-display mt-3 text-lg font-bold leading-snug text-ink">${it.title}</h3>
+                    <p class="mt-1.5 text-[14px] text-slate-600">${it.desc}</p>
+                    <dl class="mt-4 grid grid-cols-3 gap-2 border-y border-slate-100 py-3">
+                      ${it.kpis.map((k) => html`
+                        <div key=${k.l} class="min-w-0">
+                          <dt class="font-display truncate text-[15px] font-extrabold tabular-nums text-ink">${k.v}</dt>
+                          <dd class="text-[11.5px] leading-tight text-slate-500">${k.l}</dd>
+                        </div>`)}
+                    </dl>
+                    <div class="mt-4 flex flex-wrap gap-1.5">${it.tags.map((t) => html`<span key=${t} class=${chip}>${t}</span>`)}</div>
+                    <div class="mt-auto flex flex-wrap gap-2 pt-5">
+                      ${isBI
+                        ? html`<button type="button" class=${btnPrimary + ' !px-3.5 !py-2 !text-[13px]'} onClick=${() => open({ kind: 'dash', data: it })}><${Icon} name="Play" size=${14} /> Launch Live Dashboard</button>`
+                        : html`
+                          <button type="button" class=${btnSmall} onClick=${() => open({ kind: 'model', data: it })}><${Icon} name="Table2" size=${14} /> Preview Model Structure</button>
+                          <${DownloadLink} url=${it.fileUrl} placeholder=${it.placeholder} className=${btnSmall}><${Icon} name="Download" size=${14} /> Download Sample (.xlsx)<//>`}
+                    </div>
+                  </div>
+                </article>`;
+            })}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function DashModal({ d }) {
+    const snippet = '<iframe title="' + d.title + '" width="100%" height="520" src="PASTE_POWER_BI_EMBED_URL_HERE" frameborder="0" allowFullScreen="true"></iframe>';
+    return html`
+      <div class="space-y-6">
+        <div class="overflow-hidden rounded-md border border-slate-300">
+          ${d.embedUrl
+            ? html`<iframe title=${d.title} src=${d.embedUrl} class="block h-[420px] w-full sm:h-[500px]" allowFullScreen=${true}></iframe>`
+            : html`
+              <div class="flex min-h-[260px] flex-col items-center justify-center gap-3 border-2 border-dashed border-slate-300 bg-surface p-6 text-center">
+                <span class="text-slate-400"><${Icon} name="LayoutDashboard" size=${36} /></span>
+                <p class="font-display text-base font-bold text-ink">Power BI embed slot</p>
+                <p class="max-w-md text-[13.5px] text-slate-600">TODO: paste your Power BI embed URL into the <code class="rounded bg-white px-1">embedUrl</code> field of this item in the code. This area will then show the live report.</p>
+              </div>`}
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Embed code to paste</p>
+          <pre class="mt-2 overflow-x-auto rounded-md bg-ink p-4 text-[12px] leading-relaxed text-slate-100">${snippet}</pre>
+          <p class="mt-2 text-[12.5px] text-slate-500">In Power BI Service: File → Embed report. "Publish to web" makes the report public, so use it only with non-confidential data.</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="min-w-0 rounded-md border border-slate-200 p-4">
+            <h4 class="font-display text-sm font-bold text-ink">Data model</h4>
+            <p class="mt-1.5 text-[13.5px] text-slate-700">${d.notes.model}</p>
+            <h4 class="font-display mt-4 text-sm font-bold text-ink">Power Query</h4>
+            <p class="mt-1.5 text-[13.5px] text-slate-700">${d.notes.pq}</p>
+          </div>
+          <div class="min-w-0 rounded-md border border-slate-200 p-4">
+            <h4 class="font-display text-sm font-bold text-ink">Example DAX measures</h4>
+            <pre class="mt-2 overflow-x-auto rounded bg-surface p-3 text-[12px] leading-relaxed text-slate-800">${d.notes.dax}</pre>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function ModelModal({ m }) {
+    return html`
+      <div class="space-y-6">
+        <p class="text-[15px] text-slate-700">${m.desc}</p>
+        <div class="overflow-x-auto rounded-md border border-slate-200">
+          <table class="w-full min-w-[560px] text-left text-[13.5px]">
+            <thead class="bg-surface text-xs uppercase tracking-wider text-slate-500">
+              <tr><th class="px-4 py-2.5 font-semibold">Tab</th><th class="px-4 py-2.5 font-semibold">Purpose</th><th class="px-4 py-2.5 font-semibold">Key logic</th></tr>
+            </thead>
+            <tbody>
+              ${m.structure.map(([a, b, c]) => html`
+                <tr key=${a} class="border-t border-slate-100 align-top">
+                  <th scope="row" class="whitespace-nowrap px-4 py-2.5 font-semibold text-navy">${a}</th>
+                  <td class="px-4 py-2.5 text-slate-700">${b}</td>
+                  <td class="px-4 py-2.5 text-slate-600">${c}</td>
+                </tr>`)}
+            </tbody>
+          </table>
+        </div>
+        <div class="rounded-md border border-slate-200 bg-surface p-4 text-[13.5px] text-slate-700">
+          <p class="font-display text-sm font-bold text-ink">Modeling conventions</p>
+          <p class="mt-1.5">Inputs in blue, formulas in black, checks in one status cell. One assumption lives in one place, and every tab ends with a reconciliation line.</p>
+        </div>
+        <${DownloadLink} url=${m.fileUrl} placeholder=${m.placeholder} className=${btnPrimary}><${Icon} name="Download" size=${16} /> Download Sample (.xlsx)<//>
+      </div>`;
+  }
+
+  /* ---------- articles ---------- */
+  function Articles({ open }) {
+    return html`
+      <section id="articles" class="scroll-mt-24">
+        <div class="wrap py-16 sm:py-24">
+          <${SectionHead} title="Articles & Research Notes"
+            intro="Writing on Python and data, and two academic articles. Each one opens on its original platform." />
+          <div class="grid gap-6 md:grid-cols-2">
+            ${ARTICLES.map((a) => html`
+              <article key=${a.id} class="flex min-w-0 flex-col rounded-md border border-slate-200 bg-white p-6 transition-colors hover:border-slate-400">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-slate-500">
+                  <span class="rounded bg-tealx/10 px-2 py-0.5 text-xs font-semibold text-tealx-ink">${a.tag}</span>
+                  <span>${a.venue}</span>
+                  ${a.date && html`<span class="inline-flex items-center gap-1.5 tabular-nums"><${Icon} name="Calendar" size=${13} /> ${a.date}</span>`}
+                  ${a.read && html`<span class="inline-flex items-center gap-1.5 tabular-nums"><${Icon} name="Clock" size=${13} /> ${a.read}</span>`}
+                </div>
+                <h3 class="font-display mt-4 text-xl font-bold leading-snug text-ink">${a.title}</h3>
+                <p class="mt-2 text-[14.5px] text-slate-600">${a.abstract}</p>
+                <div class="mt-auto flex flex-wrap gap-2 pt-5">
+                  <button type="button" class=${btnSmall} onClick=${() => open({ kind: 'article', data: a })}>Read Full Note <${Icon} name="ArrowRight" size=${14} /></button>
+                  <a href=${a.url} target="_blank" rel="noreferrer" class=${btnSmall}>Open on ${a.venue.split(' (')[0]} <${Icon} name="ExternalLink" size=${14} /></a>
+                </div>
+              </article>`)}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function ArticleModal({ a }) {
+    return html`
+      <article>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-500">
+          <span>${a.venue}</span>
+          ${a.date && html`<span class="tabular-nums">${a.date}</span>`}
+          ${a.read && html`<span class="tabular-nums">${a.read}</span>`}
+          <span>${CONFIG.name}</span>
+        </div>
+        <p class="mt-4 border-l-2 border-tealx pl-4 text-[15.5px] text-slate-700">${a.abstract}</p>
+        ${a.topics.length > 0 && html`
+          <div class="mt-6">
+            <h4 class="font-display text-base font-bold text-ink">What it covers</h4>
+            <ul class="mt-3 space-y-1.5 text-[14.5px] text-slate-700">
+              ${a.topics.map((t) => html`<li key=${t} class="flex gap-2"><span class="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-slate-400"></span><span>${t}</span></li>`)}
+            </ul>
+          </div>`}
+        <a href=${a.url} target="_blank" rel="noreferrer" class=${btnPrimary + ' mt-7'}>Read the full article on ${a.venue.split(' (')[0]} <${Icon} name="ExternalLink" size=${15} /></a>
+      </article>`;
+  }
+
+  /* ---------- CV ---------- */
+ 
+function CV() {
+
+    const experience = TIMELINE.filter(
+      t => t.type !== 'Education'
+    );
+
+    const education = TIMELINE.filter(
+      t => t.type === 'Education'
+    );
+
+    return html`
+      <section id="cv" class="scroll-mt-24 border-y border-slate-200 bg-surface">
+        <div class="wrap py-16 sm:py-24">
+
+          <${SectionHead}
+            title="Professional & Academic Profile"
+            intro="My career journey, academic background, technical expertise and continuous professional development.">
+
+            <${DownloadLink}
+              url=${CONFIG.cvUrl}
+              placeholder=${CONFIG.cvPlaceholderPath}
+              className=${btnPrimary + ' self-start sm:self-auto'}>
+              <${Icon} name="Download" size=${16} />
+              Download Full CV (PDF)
+            <//>
+
+          <//>
+
+          <!-- EXPERIENCE AND EDUCATION -->
+
+          <div class="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+
+            <!-- PROFESSIONAL EXPERIENCE -->
+
+            <div class="min-w-0">
+
+              <div class="mb-7 flex items-center gap-3 text-navy">
+                <${Icon} name="Briefcase" size=${22} />
+                <h3 class="font-display text-xl font-bold text-ink">
+                  Professional Experience
+                </h3>
+              </div>
+
+              <ol class="relative ml-2 space-y-8 border-l border-slate-300 pl-7">
+
+                ${experience.map((t, i) => html`
+                  <li key=${i} class="relative">
+
+                    <span class="absolute -left-[37px] top-0.5 flex h-5 w-5 items-center justify-center rounded-full border border-navy bg-white text-navy">
+                      <${Icon} name="Briefcase" size=${11} />
+                    </span>
+
+                    <p class="text-[12.5px] font-semibold tabular-nums text-amberx-ink">
+                      ${t.period}
+                    </p>
+
+                    <h4 class="font-display mt-1 text-[17px] font-bold text-ink">
+                      ${t.title}
+                    </h4>
+
+                    <p class="text-[14px] text-slate-600">
+                      ${t.org}
+                    </p>
+
+                    <ul class="mt-3 space-y-1.5 text-[14px] leading-relaxed text-slate-700">
+
+                      ${t.points.map((p, j) => html`
+                        <li key=${j} class="flex gap-2">
+                          <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400"></span>
+                          <span>${p}</span>
+                        </li>
+                      `)}
+
+                    </ul>
+
+                  </li>
+                `)}
+
+              </ol>
+
+            </div>
+
+            <!-- EDUCATION -->
+
+            <div class="min-w-0">
+
+              <div class="mb-7 flex items-center gap-3 text-tealx">
+                <${Icon} name="GraduationCap" size=${24} />
+                <h3 class="font-display text-xl font-bold text-ink">
+                  Education
+                </h3>
+              </div>
+
+              <div class="space-y-5">
+
+                ${education.map((t, i) => html`
+                  <article
+                    key=${i}
+                    class="rounded-lg border border-slate-200 border-l-4 border-l-tealx bg-white p-5 transition-colors hover:border-slate-400 hover:border-l-tealx">
+
+                    <p class="text-[12.5px] font-semibold tabular-nums text-amberx-ink">
+                      ${t.period}
+                    </p>
+
+                    <h4 class="font-display mt-2 text-[18px] font-bold leading-snug text-ink">
+                      ${t.title}
+                    </h4>
+
+                    <p class="mt-1 text-[14px] text-slate-600">
+                      ${t.org}
+                    </p>
+
+                    <ul class="mt-4 space-y-2 text-[14px] leading-relaxed text-slate-700">
+
+                      ${t.points.map((p, j) => html`
+                        <li key=${j} class="flex gap-2">
+                          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-tealx"></span>
+                          <span>${p}</span>
+                        </li>
+                      `)}
+
+                    </ul>
+
+                  </article>
+                `)}
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- TECHNICAL AND ANALYTICAL SKILLS -->
+
+          <div class="mt-16 border-t border-slate-200 pt-12">
+
+            <h3 class="font-display text-xl font-bold text-ink">
+              Technical & Analytical Skills
+            </h3>
+
+            <p class="mb-6 mt-2 text-[14px] text-slate-600">
+              A combination of financial knowledge, quantitative methods,
+              analytical tools and international communication skills.
+            </p>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+              ${SKILLS.map((s) => html`
+                <div
+                  key=${s.group}
+                  class="rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-slate-400">
+
+                  <div class="flex items-center gap-2 text-navy">
+
+                    <${Icon} name=${s.icon} size=${18} />
+
+                    <h4 class="font-display text-[15px] font-bold">
+                      ${s.group}
+                    </h4>
+
+                  </div>
+
+                  <div class="mt-4 flex flex-wrap gap-1.5">
+
+                    ${s.items.map((it) => html`
+                      <span key=${it} class=${chip}>
+                        ${it}
+                      </span>
+                    `)}
+
+                  </div>
+
+                </div>
+              `)}
+
+            </div>
+
+          </div>
+
+          <!-- CERTIFICATIONS AND ACHIEVEMENTS -->
+
+          <div class="mt-16 border-t border-slate-200 pt-12">
+
+            <h3 class="font-display text-xl font-bold text-ink">
+              Certifications, Courses & Achievements
+            </h3>
+
+            <p class="mb-6 mt-2 text-[14px] text-slate-600">
+              Selected academic achievements, professional training
+              and ongoing learning initiatives.
+            </p>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+              ${CERTS.map((c) => html`
+                <div
+                  key=${c.title}
+                  class="flex min-w-0 gap-4 rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-slate-400">
+
+                  <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-md border border-navy/30 bg-navy/5 text-navy">
+
+                    <${Icon} name="BadgeCheck" size=${18} />
+
+                    <span class="mt-0.5 text-[10px] font-bold tracking-wide">
+                      ${c.badge}
+                    </span>
+
+                  </div>
+
+                  <div class="min-w-0">
+
+                    <h4 class="font-display text-[15px] font-bold leading-snug text-ink">
+                      ${c.title}
+                    </h4>
+
+                    <p class="mt-1 text-[13px] text-slate-600">
+                      ${c.issuer} ·
+                      <span class="tabular-nums">${c.year}</span>
+                    </p>
+
+                    <p class="mt-2 text-[13px] leading-relaxed text-slate-600">
+                      ${c.desc}
+                    </p>
+
+                    ${c.fileUrl
+                      ? html`
+                        <a
+                          href=${c.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          class="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-navy hover:underline">
+
+                          View certificate
+                          <${Icon} name="ExternalLink" size=${12} />
+
+                        </a>`
+                      : html`
+                        <p class="mt-2 text-[12.5px] text-slate-500">
+                          ${c.note}
+                        </p>`
+                    }
+
+                  </div>
+
+                </div>
+              `)}
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+    `;
+}
+
+
+  /* ---------- creative ---------- */
+  function Art({ kind }) {
+    return html`
+      <svg viewBox="0 0 320 180" class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="320" height="180" fill="#F1F5F9" />
+        ${kind === 'light' && html`<g>
+          <rect x="0" y="120" width="320" height="60" fill="#CBD5E1" />
+          <rect x="40" y="50" width="46" height="90" fill="#1E3A8A" />
+          <rect x="96" y="30" width="58" height="110" fill="#334155" />
+          <rect x="164" y="64" width="40" height="76" fill="#1E3A8A" />
+          <rect x="214" y="42" width="66" height="98" fill="#475569" />
+          <circle cx="262" cy="30" r="14" fill="#D97706" />
+        </g>`}
+        ${kind === 'bars' && html`<g>
+          ${[40, 70, 55, 95, 80, 118].map((v, i) => html`<rect key=${i} x=${34 + i * 44} y=${150 - v} width="28" height=${v} fill=${i === 5 ? '#D97706' : '#1E3A8A'} />`)}
+          <line x1="24" x2="296" y1="150" y2="150" stroke="#0F172A" strokeWidth="2" />
+        </g>`}
+        ${kind === 'lines' && html`<g>
+          ${[34, 54, 74, 94, 114, 134].map((yy, i) => html`<rect key=${i} x="48" y=${yy} width=${[200, 224, 170, 212, 150, 96][i]} height="6" rx="3" fill=${i === 0 ? '#0D9488' : '#94A3B8'} />`)}
+        </g>`}
+      </svg>`;
+  }
+
+
+function Creative() {
+  return html`
+    <section id="creative" class="scroll-mt-24">
+      <div class="wrap py-16 sm:py-20">
+
+        <${SectionHead}
+          title="Beyond the Numbers"
+          intro="Numbers tell one part of the story. My experiences in international collaboration, communication and digital innovation have taught me to appreciate the people and ideas behind them."
+        />
+
+        <div class="grid gap-6 md:grid-cols-2">
+
+          ${CREATIVE.map((c) => html`
+
+            <article
+              key=${c.title}
+              class="group min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white transition-all duration-300 hover:border-slate-400 hover:shadow-md">
+
+              <!-- IMAGE -->
+
+              <div class="aspect-[16/9] w-full overflow-hidden border-b border-slate-200 bg-slate-100">
+
+                ${c.img
+                  ? html`
+                    <img
+                      src=${c.img}
+                      alt=${c.alt}
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  `
+                  : html`
+                    <${Art} kind=${c.art} />
+                  `
+                }
+
+              </div>
+
+              <!-- DESCRIPTION -->
+
+              <div class="p-6">
+
+                <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-tealx">
+                  <${Icon} name=${c.icon} size=${15} />
+                  ${c.kind}
+                </p>
+
+                <h3 class="font-display mt-3 text-xl font-bold leading-snug text-ink">
+                  ${c.title}
+                </h3>
+
+                ${c.location
+                  ? html`
+                    <p class="mt-2 text-[12.5px] font-medium text-amberx-ink">
+                      ${c.location}
+                    </p>
+                  `
+                  : null
+                }
+
+                <p class="mt-3 text-[14px] leading-relaxed text-slate-600">
+                  ${c.desc}
+                </p>
+
+              </div>
+
+            </article>
+
+          `)}
+
+        </div>
+
+      </div>
+    </section>
+  `;
+}
+
+
+  /* ---------- contact ---------- */
+  function Contact() {
+    const [v, setV] = useState({ name: '', email: '', message: '' });
+    const [err, setErr] = useState({});
+    const [status, setStatus] = useState('idle');
+    const [copied, setCopied] = useState(false);
+    const set = (k) => (e) => setV(Object.assign({}, v, { [k]: e.target.value }));
+    const copy = () => {
+      const done = () => { setCopied(true); setTimeout(() => setCopied(false), 2000); };
+      try { navigator.clipboard.writeText(CONFIG.email).then(done, () => notify('Copy is blocked here. Select the address and copy it manually.')); }
+      catch (e) { notify('Copy is blocked here. Select the address and copy it manually.'); }
+    };
+    const submit = async (e) => {
+      e.preventDefault();
+      const er = {};
+      if (!v.name.trim()) er.name = 'Please enter your name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) er.email = 'Please enter a valid email address.';
+      if (v.message.trim().length < 10) er.message = 'Please write at least a short message (10 characters).';
+      setErr(er);
+      if (Object.keys(er).length) return;
+      setStatus('sending');
+      try {
+        if (CONFIG.formEndpoint) {
+          const r = await fetch(CONFIG.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(v) });
+          if (!r.ok) throw new Error('bad status');
+        }
+        setStatus('sent');
+      } catch (x) { setStatus('error'); }
+    };
+    const field = 'mt-1.5 w-full rounded-md border bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-slate-400 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20 ';
+    const links = [
+      ['Linkedin', 'LinkedIn', CONFIG.linkedin],
+      ['BookOpen', 'Medium (writing)', CONFIG.medium]
+    ];
+    return html`
+      <section id="contact" class="scroll-mt-24 border-t border-slate-200 bg-surface">
+        <div class="wrap grid gap-12 py-16 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div class="min-w-0">
+            <h2 class="font-display text-3xl font-bold tracking-tight text-ink sm:text-[2.1rem]">Contact</h2>
+            <p class="mt-3 max-w-md text-slate-600">For roles, collaborations or questions about my work. A short message with context is all I need.</p>
+            <ul class="mt-8 space-y-3">
+              <li class="flex flex-wrap items-center gap-3 rounded-md border border-slate-200 bg-white p-3.5">
+                <span class="text-navy"><${Icon} name="Mail" size=${18} /></span>
+                <span class="min-w-0 flex-1 break-all text-[14.5px] font-medium text-ink select-all">${CONFIG.email}</span>
+                <button type="button" onClick=${copy} class=${btnSmall + ' !px-2.5 !py-1.5'}><${Icon} name=${copied ? 'Check' : 'Copy'} size=${14} /> ${copied ? 'Copied' : 'Copy'}</button>
+              </li>
+              ${links.map(([ic, label, href]) => html`
+                <li key=${label}>
+                  <a href=${href} target="_blank" rel="noreferrer" class="flex items-center gap-3 rounded-md border border-slate-200 bg-white p-3.5 text-[14.5px] font-medium text-ink transition-colors hover:border-navy hover:text-navy">
+                    <span class="text-navy"><${Icon} name=${ic} size=${18} /></span><span class="flex-1">${label}</span><${Icon} name="ArrowUpRight" size=${16} />
+                  </a>
+                </li>`)}
+              <li>
+                <${DownloadLink} url=${CONFIG.cvUrl} placeholder=${CONFIG.cvPlaceholderPath} className="flex w-full items-center gap-3 rounded-md border border-slate-200 bg-white p-3.5 text-left text-[14.5px] font-medium text-ink transition-colors hover:border-navy hover:text-navy">
+                  <span class="text-navy"><${Icon} name="FileText" size=${18} /></span><span class="flex-1">Download CV (PDF)</span><${Icon} name="Download" size=${16} />
+                <//>
+              </li>
+            </ul>
+          </div>
+          <div class="min-w-0 rounded-md border border-slate-200 bg-white p-6 sm:p-8">
+            ${status === 'sent'
+              ? html`
+                <div class="flex min-h-[320px] flex-col items-start justify-center gap-3" role="status">
+                  <span class="rounded-full bg-tealx/10 p-3 text-tealx-ink"><${Icon} name="Check" size=${24} /></span>
+                  <h3 class="font-display text-2xl font-bold text-ink">Thank you, ${v.name.trim().split(' ')[0]}.</h3>
+                  <p class="text-slate-600">${CONFIG.formEndpoint ? 'Your message has been sent. I will reply as soon as I can.' : 'Demo mode: no form endpoint is connected, so nothing was sent. Set CONFIG.formEndpoint to deliver messages.'}</p>
+                  <button type="button" class=${btnSmall + ' mt-2'} onClick=${() => { setStatus('idle'); setV({ name: '', email: '', message: '' }); }}>Send another message</button>
+                </div>`
+              : html`
+                <form onSubmit=${submit} noValidate class="space-y-5">
+                  <div>
+                    <label for="c-name" class="text-sm font-semibold text-ink">Name</label>
+                    <input id="c-name" type="text" autoComplete="name" value=${v.name} onChange=${set('name')} onInput=${set('name')} placeholder="Your name"
+                      class=${field + (err.name ? 'border-red-500' : 'border-slate-300')} />
+                    ${err.name && html`<p class="mt-1 text-[13px] text-red-700">${err.name}</p>`}
+                  </div>
+                  <div>
+                    <label for="c-email" class="text-sm font-semibold text-ink">Email</label>
+                    <input id="c-email" type="email" autoComplete="email" value=${v.email} onInput=${set('email')} placeholder="you@organisation.org"
+                      class=${field + (err.email ? 'border-red-500' : 'border-slate-300')} />
+                    ${err.email && html`<p class="mt-1 text-[13px] text-red-700">${err.email}</p>`}
+                  </div>
+                  <div>
+                    <label for="c-message" class="text-sm font-semibold text-ink">Message</label>
+                    <textarea id="c-message" rows="5" value=${v.message} onInput=${set('message')} placeholder="How can I help?"
+                      class=${field + (err.message ? 'border-red-500' : 'border-slate-300')}></textarea>
+                    ${err.message && html`<p class="mt-1 text-[13px] text-red-700">${err.message}</p>`}
+                  </div>
+                  ${status === 'error' && html`<p class="text-[13.5px] text-red-700">The message could not be sent. Please try again or write to the email address on the left.</p>`}
+                  <button type="submit" disabled=${status === 'sending'} class=${btnPrimary + ' disabled:opacity-60'}>
+                    <${Icon} name="Send" size=${16} /> ${status === 'sending' ? 'Sending…' : 'Send message'}
+                  </button>
+                </form>`}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function Footer() {
+    return html`
+      <footer class="border-t border-slate-200 bg-white">
+        <div class="wrap flex flex-col gap-4 py-10 text-[13.5px] text-slate-600 md:flex-row md:items-center md:justify-between">
+          <p class="max-w-2xl">Available for roles such as <strong class="font-semibold text-ink">CERN Junior Financial Analyst (FAP-FPC-BP-2026-262-GRAE)</strong> and for financial and economic analyst positions in research institutions, corporate FP&A teams and policy organisations.</p>
+          <p class="shrink-0 tabular-nums text-slate-500">© 2026 ${CONFIG.name}</p>
+        </div>
+      </footer>`;
+  }
+
+  /* ---------- app ---------- */
+  function App() {
+    const [modal, setModal] = useState(null);
+    const [notice, setNotice] = useState(CONFIG.showSampleNotice);
+    const close = () => setModal(null);
+    let body = null, title = '', kicker = '';
+    if (modal) {
+      const d = modal.data;
+      if (modal.kind === 'case') { body = html`<${CaseModal} c=${d} />`; title = d.title; kicker = 'Methodology & Notes'; }
+      if (modal.kind === 'dash') { body = html`<${DashModal} d=${d} />`; title = d.title; kicker = 'Power BI dashboard'; }
+      if (modal.kind === 'model') { body = html`<${ModelModal} m=${d} />`; title = d.title; kicker = 'Model structure'; }
+      if (modal.kind === 'article') { body = html`<${ArticleModal} a=${d} />`; title = d.title; kicker = d.tag; }
+    }
+    return html`
+      <div>
+        ${notice && html`
+          <div class="border-b border-amberx/30 bg-amberx/10">
+            <div class="wrap flex items-start justify-between gap-3 py-2 text-[13px] text-slate-800">
+              <p>The Power BI and Excel demos use illustrative data. Sample .xlsx files and live Power BI embeds are still to be added.</p>
+              <button type="button" aria-label="Dismiss notice" onClick=${() => setNotice(false)} class="shrink-0 rounded p-0.5 text-slate-600 hover:text-ink"><${Icon} name="X" size=${16} /></button>
+            </div>
+          </div>`}
+        <${Header} />
+        <main>
+          <${Hero} />
+          <${CaseStudies} open=${setModal} />
+          <${Showcase} open=${setModal} />
+          <${Articles} open=${setModal} />
+          <${CV} />
+          <${Creative} />
+          <${Contact} />
+        </main>
+        <${Footer} />
+        ${modal && html`<${Modal} title=${title} kicker=${kicker} onClose=${close}>${body}<//>`}
+        <${Toast} />
+      </div>`;
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+})();
+</script>
+
+</body>
+</html>
