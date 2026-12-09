@@ -99,7 +99,8 @@
     // TODO: contact form endpoint (Formspree, Getform, your own API). Leave '' for demo mode.
     formEndpoint: '',
     // Set to false once you have replaced the sample content.
-    showSampleNotice: true
+    -    showSampleNotice: true
+    +    showSampleNotice: false
   };
 
   /* ---------- small helpers ---------- */
@@ -233,110 +234,26 @@
     }
   ];
 
-  const DASHBOARDS = [
-    {
-      id: 'pbi-budget', type: 'powerbi', chart: 'budget',
-      title: 'Budget vs Actuals Cockpit',
-      desc: 'Monthly spend against budget by division, with variance flags and a rolling forecast.',
-      kpis: [{ v: 'CHF 48.2M', l: 'Annual budget' }, { v: '96.4%', l: 'Utilisation YTD' }, { v: '−1.8%', l: 'Variance to plan' }],
-      tags: ['DAX', 'Power Query', 'Star schema'],
-      // TODO: paste your Power BI embed URL (the src value of the iframe)
-      embedUrl: '',
-      notes: {
-        model: 'Star schema with a fact table for GL postings and dimensions for date, cost centre, account and scenario.',
-        dax: 'Variance % = DIVIDE ( [Actual] - [Budget], [Budget] )\nYTD Actual = TOTALYTD ( [Actual], \'Date\'[Date] )',
-        pq: 'Monthly ERP extract appended, accounts mapped through a lookup table, data types and sign conventions normalised.'
-      }
-    },
-    {
-      id: 'pbi-drivers', type: 'powerbi', chart: 'drivers',
-      title: 'Cost-Driver Explorer',
-      desc: 'Decomposes adverse variance into drivers and lets reviewers drill from division to cost centre.',
-      kpis: [{ v: '78%', l: 'Variance in top 3 drivers' }, { v: 'CHF 2.1M', l: 'Adverse variance explained' }, { v: '99.5%', l: 'Ledger reconciliation' }],
-      tags: ['DAX', 'Power Query', 'Drill-through'],
-      // TODO: paste your Power BI embed URL
-      embedUrl: '',
-      notes: {
-        model: 'Variance fact table with price, volume and mix effects stored as separate columns, plus a driver hierarchy dimension.',
-        dax: 'Driver Share = DIVIDE ( [Adverse Variance], CALCULATE ( [Adverse Variance], ALL ( \'Driver\' ) ) )',
-        pq: 'Unit data merged to cost lines by key, with missing units flagged rather than filled.'
-      }
-    },
-    {
-      id: 'pbi-macro', type: 'powerbi', chart: 'macro',
-      title: 'Macro Indicators Monitor',
-      desc: 'Tracks a sector cost index against inflation and commodity series, with lead-lag views.',
-      kpis: [{ v: '+3.2%', l: 'Inflation assumption' }, { v: '0.74', l: 'R² cost-index model' }, { v: '2 qtrs', l: 'Indicator lead' }],
-      tags: ['DAX', 'Power Query', 'Time intelligence'],
-      // TODO: paste your Power BI embed URL
-      embedUrl: '',
-      notes: {
-        model: 'Quarterly indicator table in long format with a calendar dimension and a series metadata table.',
-        dax: 'Index (base 100) = DIVIDE ( [Value], CALCULATE ( [Value], FIRSTDATE ( \'Date\'[Date] ) ) ) * 100',
-        pq: 'Series pulled from public CSV files, unpivoted, seasonally adjusted values kept as a separate series.'
-      }
-    }
-  ];
+const DASHBOARDS = [
+  {
+    id: 'pbi-soon', type: 'powerbi', soon: true,
+    title: 'Power BI Dashboard',
+    desc: 'Interactive Power BI dashboards for this section are being prepared.',
+    tags: ['Power BI', 'DAX', 'Power Query']
+  }
+];
 
-  const MODELS = [
-    {
-      id: 'xl-mtp', type: 'excel',
-      title: 'Medium-Term Plan & Scenario Model',
-      desc: 'Five-year, driver-based plan with a scenario switch and a reconciliation to the approved budget.',
-      kpis: [{ v: '9', l: 'Tabs' }, { v: '3', l: 'Scenarios' }, { v: '5 yrs', l: 'Horizon' }],
-      tags: ['Scenario switch', 'Structured tables', 'Power Query'],
-      sheet: { cols: ['CHF M', '2027', '2028', '2029'], rows: [['Personnel', '142.0', '146.3', '150.7'], ['Operations', '58.4', '60.1', '61.9'], ['Capital', '36.9', '38.5', '37.2'], ['Total', '237.3', '244.9', '249.8']] },
-      // TODO: set to the real file path, e.g. /assets/samples/mtp-scenario-model.xlsx
-      fileUrl: '', placeholder: '/assets/samples/mtp-scenario-model.xlsx',
-      structure: [
-        ['README', 'Purpose, colour conventions, version log', 'Static'],
-        ['Assumptions', 'All drivers by scenario, one row per driver', 'INDEX/MATCH on the scenario selector'],
-        ['Personnel', 'Headcount × salary scale × index', 'SUMPRODUCT by grade and year'],
-        ['Operations', 'Contract and energy lines with indexation', 'Lookup of index path by line'],
-        ['Capital', 'Project list with phasing', 'Phasing table, SUMIFS by year'],
-        ['Summary', 'Plan by category and year', 'SUMIFS from calculation tabs'],
-        ['Scenarios', 'Side-by-side comparison of three cases', 'Data table with scenario index'],
-        ['Checks', 'Reconciliation to approved budget, sign checks', 'Boolean flags rolled into one status cell'],
-        ['Actuals', 'Monthly ERP extract', 'Power Query refresh']
-      ]
-    },
-    {
-      id: 'xl-budget', type: 'excel',
-      title: 'Budget & Forecast Template',
-      desc: 'Annual budget with monthly phasing and a re-forecast column that updates from year-to-date actuals.',
-      kpis: [{ v: '12', l: 'Months phased' }, { v: '±2.1%', l: 'Forecast error' }, { v: '1', l: 'Input sheet' }],
-      tags: ['Phasing', 'Re-forecast', 'Data validation'],
-      sheet: { cols: ['CHF M', 'Budget', 'Fcst', 'Δ %'], rows: [['Salaries', '12.40', '12.55', '+1.2%'], ['Services', '4.80', '4.62', '−3.8%'], ['Equipment', '2.10', '2.31', '+10.0%'], ['Total', '19.30', '19.48', '+0.9%']] },
-      // TODO: set to the real file path
-      fileUrl: '', placeholder: '/assets/samples/budget-forecast-template.xlsx',
-      structure: [
-        ['Inputs', 'Budget by line and phasing profile', 'Data validation lists, locked formulas'],
-        ['Phasing', 'Monthly budget from annual figure', 'Annual × profile %, checked to 100%'],
-        ['Actuals', 'Year-to-date actuals by line', 'Paste area or Power Query load'],
-        ['Forecast', 'Actual YTD + remaining budget with adjustments', 'IF on closed months; override column'],
-        ['Dashboard', 'Budget vs forecast with variance flags', 'Conditional formatting, sparklines']
-      ]
-    },
-    {
-      id: 'xl-variance', type: 'excel',
-      title: 'Automated Variance Tracker',
-      desc: 'Flags material variances by cost centre and prepares commentary prompts for budget owners.',
-      kpis: [{ v: '5 → 1', l: 'Days to commentary' }, { v: '>5%', l: 'Materiality rule' }, { v: '1 click', l: 'Refresh' }],
-      tags: ['Power Query', 'Conditional logic', 'Commentary log'],
-      sheet: { cols: ['CHF M', 'Actual', 'Budget', 'Var'], rows: [['CC-1040', '1.92', '1.85', '+0.07'], ['CC-1120', '0.76', '0.81', '−0.05'], ['CC-2210', '3.35', '3.30', '+0.05'], ['Total', '6.03', '5.96', '+0.07']] },
-      // TODO: set to the real file path
-      fileUrl: '', placeholder: '/assets/samples/variance-tracker.xlsx',
-      structure: [
-        ['Extract', 'Raw ERP export, untouched', 'Power Query source'],
-        ['Mapping', 'Account and cost-centre mapping', 'Merge on key; unmapped rows listed'],
-        ['Variance', 'Actual vs budget, price/volume/mix', 'Formulas on unit data where available'],
-        ['Flags', 'Lines above the materiality rule', 'AND on absolute and percentage thresholds'],
-        ['Commentary', 'Owner, explanation, status', 'Data validation on status; log kept by period'],
-        ['Summary', 'One-page view for management', 'SUMIFS and rank by contribution']
-      ]
-    }
-  ];
-
+const MODELS = [
+  {
+    id: 'xl-cern', type: 'excel',
+    title: 'Automated Budget Variance Analysis',
+    desc: "An Excel project on budget variance, built on CERN's published financial statements and annual report.",
+    sources: ['CERN Financial Statements 2024', 'CERN Financial Statements 2025', 'CERN Annual Report 2025'],
+    tags: ['Excel', 'Budget variance', 'Public CERN data'],
+    fileUrl: '',                       // <- you fill this in
+    placeholder: 'Projects/Project 1/<exact file name>'
+  }
+];
   const ARTICLES = [
     {
       id: 'a1', tag: 'Python & Data', venue: 'CEU Economic Threads (Medium)', date: '', read: '2 min read',
