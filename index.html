@@ -803,8 +803,8 @@ const CREATIVE = [
     return html`
       <section id="showcase" class="scroll-mt-24 border-y border-slate-200 bg-surface">
         <div class="wrap py-16 sm:py-24">
-          <${SectionHead} title="Power BI & Excel Showcase"
-            intro="Demonstration dashboards and models for planning, variance control and economic monitoring. All figures are illustrative, not employer data." />
+          <${SectionHead} title="Independent Analytics Projects"
+            intro="A growing collection of independent projects applying financial analysis, forecasting, data transformation and visualisation techniques to real-world datasets." />
           <div role="tablist" aria-label="Filter projects" class="mb-8 inline-flex rounded-md border border-slate-300 bg-white p-1">
             ${tabs.map(([id, label, n]) => html`
               <button key=${id} role="tab" aria-selected=${tab === id} type="button" onClick=${() => setTab(id)}
@@ -1453,7 +1453,7 @@ function Creative() {
         ${notice && html`
           <div class="border-b border-amberx/30 bg-amberx/10">
             <div class="wrap flex items-start justify-between gap-3 py-2 text-[13px] text-slate-800">
-              <p>The Power BI and Excel demos use illustrative data. Sample .xlsx files and live Power BI embeds are still to be added.</p>
+              <p>This portfolio is a growing collection of my work. Below, you will find completed projects, ongoing initiatives and examples of my analytical skills.</p>
               <button type="button" aria-label="Dismiss notice" onClick=${() => setNotice(false)} class="shrink-0 rounded p-0.5 text-slate-600 hover:text-ink"><${Icon} name="X" size=${16} /></button>
             </div>
           </div>`}
