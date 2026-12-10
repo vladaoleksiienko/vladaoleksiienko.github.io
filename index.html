@@ -99,8 +99,7 @@
     // TODO: contact form endpoint (Formspree, Getform, your own API). Leave '' for demo mode.
     formEndpoint: '',
     // Set to false once you have replaced the sample content.
-    -    showSampleNotice: true
-    +    showSampleNotice: false
+    showSampleNotice: false
   };
 
   /* ---------- small helpers ---------- */
@@ -234,26 +233,34 @@
     }
   ];
 
-const DASHBOARDS = [
-  {
-    id: 'pbi-soon', type: 'powerbi', soon: true,
-    title: 'Power BI Dashboard',
-    desc: 'Interactive Power BI dashboards for this section are being prepared.',
-    tags: ['Power BI', 'DAX', 'Power Query']
-  }
-];
+  /* ==========================================================================
+     SHOWCASE PROJECTS
+     - Real project: fill in `fileUrl` with the exact path of the file in your repo.
+     - To publish the Power BI dashboard later: delete `soon: true`, add `embedUrl`, `kpis`, `notes`.
+     ========================================================================== */
+  const DASHBOARDS = [
+    {
+      id: 'pbi-soon', type: 'powerbi', soon: true,
+      title: 'Power BI Dashboard',
+      desc: 'Interactive Power BI dashboards for this section are being prepared.',
+      tags: ['Power BI', 'DAX', 'Power Query']
+    }
+  ];
 
-const MODELS = [
-  {
-    id: 'xl-cern', type: 'excel',
-    title: 'Automated Budget Variance Analysis',
-    desc: "An Excel project on budget variance, built on CERN's published financial statements and annual report.",
-    sources: ['CERN Financial Statements 2024', 'CERN Financial Statements 2025', 'CERN Annual Report 2025'],
-    tags: ['Excel', 'Budget variance', 'Public CERN data'],
-    fileUrl: '',                       // <- you fill this in
-    placeholder: 'Projects/Project 1/<exact file name>'
-  }
-];
+  const MODELS = [
+    {
+      id: 'xl-cern', type: 'excel',
+      title: 'Automated Budget Variance Analysis',
+      desc: "An Excel project on budget variance, built on CERN's published financial statements and annual report.",
+      sources: ['CERN Financial Statements 2024', 'CERN Financial Statements 2025', 'CERN Annual Report 2025'],
+      tags: ['Excel', 'Budget variance', 'Public CERN data'],
+      // TODO: set fileUrl to the exact path of your file in the repo, for example
+      // fileUrl: 'Projects/Project 1/CERN Automated Budget Variance Analysis.xlsx',
+      fileUrl: '',
+      placeholder: 'Projects/Project 1/<exact file name>'
+    }
+  ];
+
   const ARTICLES = [
     {
       id: 'a1', tag: 'Python & Data', venue: 'CEU Economic Threads (Medium)', date: '', read: '2 min read',
@@ -715,56 +722,54 @@ const CREATIVE = [
     const [tab, setTab] = useState('all');
     const all = DASHBOARDS.concat(MODELS);
     const list = all.filter((x) => tab === 'all' || x.type === tab);
-    const tabs = [['all', 'All', all.length], ['powerbi', 'Power BI', DASHBOARDS.length], ['excel', 'Excel', MODELS.length]];
-    const charts = { budget: BudgetChart, drivers: DriversChart, macro: MacroChart };
+    const count = (t) => all.filter((x) => (t === 'all' || x.type === t) && !x.soon).length;
+    const tabs = [['all', 'All'], ['powerbi', 'Power BI'], ['excel', 'Excel']];
     return html`
       <section id="showcase" class="scroll-mt-24 border-y border-slate-200 bg-surface">
         <div class="wrap py-16 sm:py-24">
           <${SectionHead} title="Independent Analytics Projects"
             intro="A growing collection of independent projects applying financial analysis, forecasting, data transformation and visualisation techniques to real-world datasets." />
           <div role="tablist" aria-label="Filter projects" class="mb-8 inline-flex rounded-md border border-slate-300 bg-white p-1">
-            ${tabs.map(([id, label, n]) => html`
+            ${tabs.map(([id, label]) => html`
               <button key=${id} role="tab" aria-selected=${tab === id} type="button" onClick=${() => setTab(id)}
                 class=${'rounded px-4 py-2 text-sm font-semibold transition-colors ' + (tab === id ? 'bg-navy text-white' : 'text-slate-600 hover:text-ink')}>
-                ${label} <span class=${'ml-1 tabular-nums ' + (tab === id ? 'text-white/70' : 'text-slate-400')}>${n}</span>
+                ${label} <span class=${'ml-1 ' + (tab === id ? 'text-white/70' : 'text-slate-400')}>${count(id) || 'soon'}</span>
               </button>`)}
           </div>
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             ${list.map((it) => {
-              const Chart = charts[it.chart];
               const isBI = it.type === 'powerbi';
               return html`
-                <article key=${it.id} class="flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white transition-colors hover:border-slate-400">
+                <article key=${it.id} class=${'flex min-w-0 flex-col overflow-hidden rounded-md border bg-white transition-colors ' + (it.soon ? 'border-dashed border-slate-300' : 'border-slate-200 hover:border-slate-400')}>
                   <div class="border-b border-slate-200 bg-surface p-4">
-                    <div class="overflow-hidden rounded border border-slate-200 bg-white">
-                      <div class="flex items-center gap-1.5 border-b border-slate-200 bg-surface px-3 py-1.5">
-                        <span class="h-2 w-2 rounded-full bg-slate-300"></span><span class="h-2 w-2 rounded-full bg-slate-300"></span><span class="h-2 w-2 rounded-full bg-slate-300"></span>
-                        <span class="ml-2 truncate text-[10.5px] text-slate-500">${isBI ? 'Power BI preview' : 'Excel preview'}</span>
-                      </div>
-                      <div class="p-3">${isBI ? html`<${Chart} />` : html`<${SheetPreview} sheet=${it.sheet} />`}</div>
-                    </div>
+                    ${it.soon
+                      ? html`
+                        <div class="flex min-h-[150px] flex-col items-center justify-center gap-2 rounded border border-dashed border-slate-300 bg-white p-4 text-center">
+                          <span class="text-slate-400"><${Icon} name="LayoutDashboard" size=${30} /></span>
+                          <p class="text-[13px] font-medium text-slate-500">Dashboard preview coming soon</p>
+                        </div>`
+                      : html`
+                        <div class="min-h-[150px] rounded border border-slate-200 bg-white p-4">
+                          <p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">Source documents</p>
+                          <ul class="mt-2.5 space-y-2 text-[13px] text-slate-700">
+                            ${it.sources.map((x) => html`<li key=${x} class="flex items-start gap-2"><span class="mt-0.5 shrink-0 text-tealx"><${Icon} name="FileText" size=${15} /></span><span>${x}</span></li>`)}
+                          </ul>
+                        </div>`}
                   </div>
                   <div class="flex flex-1 flex-col p-5">
-                    <div class="flex flex-wrap items-center gap-2"><span class=${'inline-flex w-fit items-center gap-1.5 rounded px-2 py-0.5 text-xs font-semibold ' + (isBI ? 'bg-amberx/10 text-amberx-ink' : 'bg-tealx/10 text-tealx-ink')}>
-                      <${Icon} name=${isBI ? 'LayoutDashboard' : 'FileSpreadsheet'} size=${13} /> ${isBI ? 'Power BI' : 'Excel'}
-                    </span><span class="text-[11.5px] font-medium text-slate-500">Illustrative data</span></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class=${'inline-flex w-fit items-center gap-1.5 rounded px-2 py-0.5 text-xs font-semibold ' + (isBI ? 'bg-amberx/10 text-amberx-ink' : 'bg-tealx/10 text-tealx-ink')}>
+                        <${Icon} name=${isBI ? 'LayoutDashboard' : 'FileSpreadsheet'} size=${13} /> ${isBI ? 'Power BI' : 'Excel'}
+                      </span>
+                      ${it.soon && html`<span class="inline-flex items-center gap-1.5 rounded border border-amberx/40 bg-amberx/10 px-2 py-0.5 text-xs font-semibold text-amberx-ink"><${Icon} name="Clock" size=${12} /> Soon to be published</span>`}
+                    </div>
                     <h3 class="font-display mt-3 text-lg font-bold leading-snug text-ink">${it.title}</h3>
                     <p class="mt-1.5 text-[14px] text-slate-600">${it.desc}</p>
-                    <dl class="mt-4 grid grid-cols-3 gap-2 border-y border-slate-100 py-3">
-                      ${it.kpis.map((k) => html`
-                        <div key=${k.l} class="min-w-0">
-                          <dt class="font-display truncate text-[15px] font-extrabold tabular-nums text-ink">${k.v}</dt>
-                          <dd class="text-[11.5px] leading-tight text-slate-500">${k.l}</dd>
-                        </div>`)}
-                    </dl>
                     <div class="mt-4 flex flex-wrap gap-1.5">${it.tags.map((t) => html`<span key=${t} class=${chip}>${t}</span>`)}</div>
-                    <div class="mt-auto flex flex-wrap gap-2 pt-5">
-                      ${isBI
-                        ? html`<button type="button" class=${btnPrimary + ' !px-3.5 !py-2 !text-[13px]'} onClick=${() => open({ kind: 'dash', data: it })}><${Icon} name="Play" size=${14} /> Launch Live Dashboard</button>`
-                        : html`
-                          <button type="button" class=${btnSmall} onClick=${() => open({ kind: 'model', data: it })}><${Icon} name="Table2" size=${14} /> Preview Model Structure</button>
-                          <${DownloadLink} url=${it.fileUrl} placeholder=${it.placeholder} className=${btnSmall}><${Icon} name="Download" size=${14} /> Download Sample (.xlsx)<//>`}
-                    </div>
+                    ${!it.soon && html`
+                      <div class="mt-auto flex flex-wrap gap-2 pt-5">
+                        <${DownloadLink} url=${it.fileUrl} placeholder=${it.placeholder} className=${btnSmall}><${Icon} name="Download" size=${14} /> Download Excel File<//>
+                      </div>`}
                   </div>
                 </article>`;
             })}
