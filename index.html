@@ -250,14 +250,12 @@
   const MODELS = [
     {
       id: 'xl-cern', type: 'excel',
-      title: 'Automated Budget Variance Analysis',
-      desc: "An Excel project on budget variance, built on CERN's published financial statements and annual report.",
+      title: 'Automated Budget Variance Tracker',
+      desc: "An Excel tracker for budget variance, built on CERN's published financial statements and annual report.",
       sources: ['CERN Financial Statements 2024', 'CERN Financial Statements 2025', 'CERN Annual Report 2025'],
       tags: ['Excel', 'Budget variance', 'Public CERN data'],
-      // TODO: set fileUrl to the exact path of your file in the repo, for example
-      // fileUrl: 'Projects/Project 1/CERN Automated Budget Variance Analysis.xlsx',
-      fileUrl: '',
-      placeholder: 'Projects/Project 1/<exact file name>'
+      fileUrl: encodeURI('Projects/Project 1/CERN Automated Budget Variance Tracker.xlsx'),
+      placeholder: 'Projects/Project 1/CERN Automated Budget Variance Tracker.xlsx'
     }
   ];
 
@@ -301,7 +299,7 @@
     { type: 'Experience', period: '12/2024 – 06/2025', title: 'Social Media Assistant', org: 'Central European University, Vienna, Austria', points: ['Coordinated three departmental events, including planning and tracking the event budget, across academic and administrative teams.', 'Produced and scheduled 15+ communication materials monthly for an international audience.'] },
     { type: 'Education', period: '2023 – 2025', title: 'MA in Economic Policy in Global Markets', org: 'Central European University, Vienna, Austria', points: ['Fully funded merit-based scholarship.', 'Coursework: Corporate Finance and Risk Management, Financial Econometrics, Data Analysis, Trading and Portfolio Theory.', 'Thesis on Diia and citizen participation in public finance in Ukraine, using interrupted time-series regression.'] },
     { type: 'Experience', period: '06/2024 – 09/2024', title: 'Intern, Business Development and HR', org: 'Ascari s.r.o., Ostrava / Prague, Czech Republic', points: ['Created and maintained seven operational datasets across three offices, supporting data accuracy, reporting and business development activities.', 'Monitored recruitment workflows in Teamio for 100+ candidates, contributing to 90 successful trainee placements.'] },
-    { type: 'Education', period: '2018 – 2022', title: 'Bachelor of Finance, Banking, and Insurance', org: 'Oles Honchar Dnipro National University, Dnipro, Ukraine', points: ['Exchange semester at Prague University of Economics and Business, funded by a grant.', 'Bachelor thesis on the effectiveness of technology implementation in electronic banking services.', 'Published two academic articles, on financial innovation and on unemployment in Ukraine.', 'Student representative and departmental assistant: mentored students over four academic years, organised five workshops and seminars, and represented the department at five official university events.'] }
+    { type: 'Education', period: '2018 – 2022', title: 'Bachelor of Finance, Banking, and Insurance', org: 'Oles Honchar Dnipro National University, Dnipro, Ukraine', points: ['Coursework: Accounting, Financial Control, Finance of Enterprises, Financial and Economic Analysis, Statistics.', 'Grant-funded exchange semester at Prague University of Economics and Business, focusing on communication and the digital economy.', 'Bachelor thesis on the effectiveness of technology implementation in electronic banking services.', 'Published two academic articles, on financial innovation and on unemployment in Ukraine.', 'Student representative and departmental assistant: mentored students over four academic years, organised five workshops and seminars, and represented the department at five official university events.'] }
   ];
 
   const SKILLS = [
